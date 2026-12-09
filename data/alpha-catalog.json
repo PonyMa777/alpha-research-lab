@@ -1,0 +1,648 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-08",
+  "title": {
+    "en": "Historical alpha ideas",
+    "zh": "经典 alpha 灵感"
+  },
+  "intro": {
+    "en": "Research starting points drawn from historical anomalies, factor premia and strategy templates. None is a current performance claim or a ready-to-run strategy.",
+    "zh": "从历史收益异象、因子溢价和策略模板中寻找研究起点。这里没有当前收益承诺，也没有可直接运行的完整策略。"
+  },
+  "status": {
+    "en": "Historical research; not revalidated on this site.",
+    "zh": "历史研究；本站尚未重新验证。"
+  },
+  "cards": [
+    {
+      "id": "cross-sectional-momentum",
+      "year": 1993,
+      "category": {
+        "id": "anomaly",
+        "en": "Return anomaly",
+        "zh": "收益异象"
+      },
+      "name": {
+        "en": "Cross-sectional momentum",
+        "zh": "截面动量"
+      },
+      "hypothesis": {
+        "en": "Past relative winners may keep outperforming relative losers for a time.",
+        "zh": "相对强势与弱势资产的表现可能延续一段时间。"
+      },
+      "construction": {
+        "en": "Rank a historical universe by lagged returns; compare winner and loser portfolios. Define the lookback, skip, holding period and rebalance rule.",
+        "zh": "用滞后收益排序历史股票池，比较赢家与输家组合；明确观察期、跳过期、持有期和再平衡。"
+      },
+      "data": {
+        "en": [
+          "Point-in-time universe and total returns.",
+          "Delistings, corporate actions and trading costs."
+        ],
+        "zh": [
+          "当时股票池与总收益数据。",
+          "退市、公司行动及交易成本。"
+        ]
+      },
+      "limitations": {
+        "en": [
+          "Abrupt reversals and turnover can hurt.",
+          "A 12–2 signal is one later convention, not the only original specification."
+        ],
+        "zh": [
+          "急剧反转和高换手可能造成损失。",
+          "12–2 是后续常用口径，不能当作原论文唯一规格。"
+        ]
+      },
+      "questions": {
+        "en": [
+          "Does it survive costs and a later test period?",
+          "Which lookback is economically defensible?"
+        ],
+        "zh": [
+          "计入成本并换到后续样本后还成立吗？",
+          "观察期为何这样选择？"
+        ]
+      },
+      "sources": [
+        {
+          "title": "Jegadeesh & Titman — Returns to Buying Winners and Selling Losers: Implications for Stock Market Efficiency",
+          "url": "https://doi.org/10.1111/j.1540-6261.1993.tb04702.x",
+          "year": 1993
+        },
+        {
+          "title": "Kenneth French — Daily Momentum Factor construction",
+          "url": "https://mba.tuck.dartmouth.edu/pages/faculty/Ken.French/Data_Library/det_mom_factor_daily.html",
+          "year": null
+        }
+      ],
+      "status": {
+        "en": "Historical research; not revalidated on this site.",
+        "zh": "历史研究；本站尚未重新验证。"
+      }
+    },
+    {
+      "id": "time-series-momentum",
+      "year": 2012,
+      "category": {
+        "id": "template",
+        "en": "Strategy template",
+        "zh": "策略模板"
+      },
+      "name": {
+        "en": "Time-series momentum",
+        "zh": "时间序列动量"
+      },
+      "hypothesis": {
+        "en": "An asset's own past direction may persist; this differs from ranking assets against each other.",
+        "zh": "单一资产自身的过去方向可能延续；它不同于资产之间的强弱排名。"
+      },
+      "construction": {
+        "en": "Study a position whose direction follows lagged returns; separately define volatility scaling, rebalance frequency and exits.",
+        "zh": "研究按自身滞后收益决定方向的持仓，再分别明确波动率缩放、再平衡和退出规则。"
+      },
+      "data": {
+        "en": [
+          "The original study uses multiple futures markets.",
+          "Contract rolls, margins and tradable return histories."
+        ],
+        "zh": [
+          "原研究涉及多类期货市场。",
+          "合约换月、保证金及可交易收益历史。"
+        ]
+      },
+      "limitations": {
+        "en": [
+          "Sideways markets can cause repeated losses.",
+          "A stock or ETF adaptation is a new test, not an exact replication."
+        ],
+        "zh": [
+          "震荡行情可能造成反复损失。",
+          "改成股票或 ETF 是新试验，不等于原研究复现。"
+        ]
+      },
+      "questions": {
+        "en": [
+          "Does the signal survive roll and trading costs?",
+          "How much comes from position sizing?"
+        ],
+        "zh": [
+          "计入换月与交易成本后如何？",
+          "结果有多少来自仓位缩放？"
+        ]
+      },
+      "sources": [
+        {
+          "title": "Moskowitz, Ooi & Pedersen — Time Series Momentum",
+          "url": "https://doi.org/10.1016/j.jfineco.2011.11.003",
+          "year": 2012
+        }
+      ],
+      "status": {
+        "en": "Historical research; not revalidated on this site.",
+        "zh": "历史研究；本站尚未重新验证。"
+      }
+    },
+    {
+      "id": "short-term-reversal",
+      "year": 1990,
+      "category": {
+        "id": "anomaly",
+        "en": "Return anomaly",
+        "zh": "收益异象"
+      },
+      "name": {
+        "en": "Short-term reversal",
+        "zh": "短期反转"
+      },
+      "hypothesis": {
+        "en": "Very recent price moves may partly reverse; liquidity and price measurement can matter.",
+        "zh": "近期价格变化可能部分反转；流动性与价格测量也可能影响结果。"
+      },
+      "construction": {
+        "en": "Compare recent losers with recent winners using a specified short formation window and subsequent holding period.",
+        "zh": "在明确的短观察期内比较输家与赢家，再考察之后的持有期表现。"
+      },
+      "data": {
+        "en": [
+          "Lagged returns and an historical universe.",
+          "Spread, liquidity and turnover estimates."
+        ],
+        "zh": [
+          "滞后收益与历史股票池。",
+          "价差、流动性和换手估计。"
+        ]
+      },
+      "limitations": {
+        "en": [
+          "Bid–ask effects can resemble a signal.",
+          "High turnover can consume the apparent edge."
+        ],
+        "zh": [
+          "买卖价差效应可能看起来像信号。",
+          "高换手成本可能抵消表面优势。"
+        ]
+      },
+      "questions": {
+        "en": [
+          "Is it still present in liquid assets?",
+          "Does it remain after realistic execution?"
+        ],
+        "zh": [
+          "在流动性较好的资产中还存在吗？",
+          "采用现实成交假设后还成立吗？"
+        ]
+      },
+      "sources": [
+        {
+          "title": "Jegadeesh — Evidence of Predictable Behavior of Security Returns",
+          "url": "https://doi.org/10.1111/j.1540-6261.1990.tb05110.x",
+          "year": 1990
+        }
+      ],
+      "status": {
+        "en": "Historical research; not revalidated on this site.",
+        "zh": "历史研究；本站尚未重新验证。"
+      }
+    },
+    {
+      "id": "long-term-reversal",
+      "year": 1985,
+      "category": {
+        "id": "anomaly",
+        "en": "Return anomaly",
+        "zh": "收益异象"
+      },
+      "name": {
+        "en": "Long-term reversal",
+        "zh": "长期反转"
+      },
+      "hypothesis": {
+        "en": "Long-run extreme winners and losers may later move back toward each other; overreaction is one explanation.",
+        "zh": "长期极端赢家与输家之后可能反向调整；过度反应是一种解释。"
+      },
+      "construction": {
+        "en": "Form portfolios from multi-year past performance and evaluate a distinct later period.",
+        "zh": "按多年过去表现形成组合，再评价独立的后续区间。"
+      },
+      "data": {
+        "en": [
+          "Long return histories including delistings.",
+          "Historical universe and comparable risk exposures."
+        ],
+        "zh": [
+          "包含退市资产的长期收益历史。",
+          "历史股票池及可比较的风险暴露。"
+        ]
+      },
+      "limitations": {
+        "en": [
+          "Results can depend on risk adjustment and seasonality.",
+          "A long losing period may reflect lasting business deterioration."
+        ],
+        "zh": [
+          "结果可能受风险调整与季节性影响。",
+          "长期下跌也可能源于持续的经营恶化。"
+        ]
+      },
+      "questions": {
+        "en": [
+          "Does the pattern remain after risk controls?",
+          "Is the later period truly untouched?"
+        ],
+        "zh": [
+          "控制风险后是否仍存在？",
+          "后续检验区间是否真的未被用于选择？"
+        ]
+      },
+      "sources": [
+        {
+          "title": "De Bondt & Thaler — Does the Stock Market Overreact?",
+          "url": "https://doi.org/10.1111/j.1540-6261.1985.tb05004.x",
+          "year": 1985
+        }
+      ],
+      "status": {
+        "en": "Historical research; not revalidated on this site.",
+        "zh": "历史研究；本站尚未重新验证。"
+      }
+    },
+    {
+      "id": "value",
+      "year": 1992,
+      "category": {
+        "id": "factor",
+        "en": "Factor premium",
+        "zh": "因子溢价"
+      },
+      "name": {
+        "en": "Value: book-to-market",
+        "zh": "价值：账面市值比"
+      },
+      "hypothesis": {
+        "en": "Prices relative to accounting fundamentals can be associated with different expected returns; risk and mispricing interpretations compete.",
+        "zh": "价格相对会计基本面的高低可能与预期收益不同有关；风险与错误定价解释并存。"
+      },
+      "construction": {
+        "en": "Compare high and low book-to-market portfolios with stated formation dates, weighting and risk controls.",
+        "zh": "按明确的形成日、权重和风险控制，比较高与低账面市值比组合。"
+      },
+      "data": {
+        "en": [
+          "Book equity available on the formation date.",
+          "Market values, publication dates and delistings."
+        ],
+        "zh": [
+          "形成日当时已公布的账面权益。",
+          "市值、披露日期及退市数据。"
+        ]
+      },
+      "limitations": {
+        "en": [
+          "Cheap companies need not recover.",
+          "Industry, leverage and the risk model affect interpretation."
+        ],
+        "zh": [
+          "便宜公司不一定会复苏。",
+          "行业、杠杆与风险模型会影响解释。"
+        ]
+      },
+      "questions": {
+        "en": [
+          "Is this a premium for bearing risk or an anomaly?",
+          "Are accounting inputs properly lagged?"
+        ],
+        "zh": [
+          "这是承担风险的溢价，还是定价异象？",
+          "会计信息是否按真实可得时点使用？"
+        ]
+      },
+      "sources": [
+        {
+          "title": "Fama & French — The Cross-Section of Expected Stock Returns",
+          "url": "https://doi.org/10.1111/j.1540-6261.1992.tb04398.x",
+          "year": 1992
+        }
+      ],
+      "status": {
+        "en": "Historical research; not revalidated on this site.",
+        "zh": "历史研究；本站尚未重新验证。"
+      }
+    },
+    {
+      "id": "gross-profitability",
+      "year": 2013,
+      "category": {
+        "id": "factor",
+        "en": "Factor premium",
+        "zh": "因子溢价"
+      },
+      "name": {
+        "en": "Gross profitability",
+        "zh": "毛盈利能力"
+      },
+      "hypothesis": {
+        "en": "Operating productivity may contain return information distinct from a stock's valuation.",
+        "zh": "经营生产力可能包含不同于估值的收益信息。"
+      },
+      "construction": {
+        "en": "Study gross profits divided by assets; compare portfolios while controlling for valuation and other exposures.",
+        "zh": "研究毛利润除以资产的指标，比较组合并控制估值及其他暴露。"
+      },
+      "data": {
+        "en": [
+          "Published revenue, cost of goods sold and assets.",
+          "Actual release dates and consistent accounting definitions."
+        ],
+        "zh": [
+          "已公布的营收、销售成本与资产。",
+          "实际披露日期及一致的会计口径。"
+        ]
+      },
+      "limitations": {
+        "en": [
+          "Gross profitability is not interchangeable with ROE.",
+          "Sector definitions and reporting lags matter."
+        ],
+        "zh": [
+          "毛盈利能力不能直接换成 ROE。",
+          "行业口径和披露滞后都很重要。"
+        ]
+      },
+      "questions": {
+        "en": [
+          "Does it add information beyond value?",
+          "Does it work outside the formation sample?"
+        ],
+        "zh": [
+          "它能否在价值因子之外增加信息？",
+          "形成样本之外是否仍成立？"
+        ]
+      },
+      "sources": [
+        {
+          "title": "Novy-Marx — The Other Side of Value: The Gross Profitability Premium",
+          "url": "https://www.sciencedirect.com/science/article/abs/pii/S0304405X13000044",
+          "year": 2013
+        }
+      ],
+      "status": {
+        "en": "Historical research; not revalidated on this site.",
+        "zh": "历史研究；本站尚未重新验证。"
+      }
+    },
+    {
+      "id": "accruals",
+      "year": 1996,
+      "category": {
+        "id": "anomaly",
+        "en": "Accounting anomaly",
+        "zh": "会计异象"
+      },
+      "name": {
+        "en": "Accruals",
+        "zh": "应计项"
+      },
+      "hypothesis": {
+        "en": "Investors may treat cash and accrual earnings as equally persistent when their persistence differs.",
+        "zh": "投资者可能把现金与应计利润看得同样持久，而两者的持续性可能不同。"
+      },
+      "construction": {
+        "en": "Choose and document an accrual measure, then compare lower- and higher-accrual firms after disclosure.",
+        "zh": "先选择并记录应计项定义，再比较披露后低与高应计公司的表现。"
+      },
+      "data": {
+        "en": [
+          "Point-in-time financial statements and disclosure dates.",
+          "Balance-sheet changes and depreciation for the original measure."
+        ],
+        "zh": [
+          "当时可得的财报与披露日期。",
+          "原始口径所需的资产负债表变动与折旧。"
+        ]
+      },
+      "limitations": {
+        "en": [
+          "Different accrual definitions are different tests.",
+          "Restated data and premature timestamps can create bias."
+        ],
+        "zh": [
+          "不同应计口径属于不同试验。",
+          "重述数据或过早时间戳可能制造偏差。"
+        ]
+      },
+      "questions": {
+        "en": [
+          "Which accounting definition is being tested?",
+          "Was every input available before the trade?"
+        ],
+        "zh": [
+          "检验的是哪一种会计定义？",
+          "交易前是否已能获得每项输入？"
+        ]
+      },
+      "sources": [
+        {
+          "title": "Sloan — Do Stock Prices Fully Reflect Information in Accruals and Cash Flows About Future Earnings?",
+          "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2598",
+          "year": 1996
+        }
+      ],
+      "status": {
+        "en": "Historical research; not revalidated on this site.",
+        "zh": "历史研究；本站尚未重新验证。"
+      }
+    },
+    {
+      "id": "pead",
+      "year": 1989,
+      "category": {
+        "id": "anomaly",
+        "en": "Event anomaly",
+        "zh": "事件异象"
+      },
+      "name": {
+        "en": "Post-earnings-announcement drift",
+        "zh": "财报公告后漂移"
+      },
+      "hypothesis": {
+        "en": "Prices may continue adjusting after earnings news; delayed response and risk explanations must be distinguished.",
+        "zh": "财报消息公布后，价格可能继续调整；需要区分延迟反应与风险解释。"
+      },
+      "construction": {
+        "en": "Define an earnings-surprise measure and examine subsequent returns, with explicit entry and holding rules.",
+        "zh": "定义盈余意外指标，再研究后续收益，并明确入场与持有规则。"
+      },
+      "data": {
+        "en": [
+          "Timestamped earnings releases and expectations.",
+          "Prices available after the announcement."
+        ],
+        "zh": [
+          "带实际时间戳的财报公告与预期。",
+          "公告之后可成交的价格。"
+        ]
+      },
+      "limitations": {
+        "en": [
+          "Announcements before and after market close need different timing.",
+          "Expectations and transaction costs can change the result."
+        ],
+        "zh": [
+          "盘前与盘后公告需要不同成交时序。",
+          "预期口径和交易成本可能改变结果。"
+        ]
+      },
+      "questions": {
+        "en": [
+          "How is unexpected earnings measured?",
+          "What information was known at the entry time?"
+        ],
+        "zh": [
+          "如何衡量超出预期的盈利？",
+          "入场时具体已知哪些信息？"
+        ]
+      },
+      "sources": [
+        {
+          "title": "Bernard & Thomas — Post-Earnings-Announcement Drift: Delayed Price Response or Risk Premium?",
+          "url": "https://www.jstor.org/stable/2491062",
+          "year": 1989
+        }
+      ],
+      "status": {
+        "en": "Historical research; not revalidated on this site.",
+        "zh": "历史研究；本站尚未重新验证。"
+      }
+    },
+    {
+      "id": "betting-against-beta",
+      "year": 2014,
+      "category": {
+        "id": "factor",
+        "en": "Factor strategy",
+        "zh": "因子策略"
+      },
+      "name": {
+        "en": "Betting against beta",
+        "zh": "低贝塔对高贝塔"
+      },
+      "hypothesis": {
+        "en": "Leverage constraints may encourage demand for high-beta assets and alter risk-adjusted returns.",
+        "zh": "杠杆约束可能提高对高贝塔资产的需求，从而影响风险调整后的收益。"
+      },
+      "construction": {
+        "en": "Compare low- and high-beta portfolios while explicitly separating beta exposure, leverage and shorting.",
+        "zh": "比较低与高贝塔组合，并明确区分贝塔暴露、杠杆和做空。"
+      },
+      "data": {
+        "en": [
+          "Historical market and asset returns for beta estimates.",
+          "Funding, borrow and rebalancing assumptions."
+        ],
+        "zh": [
+          "估计贝塔所需的市场与资产历史收益。",
+          "融资、借券与再平衡假设。"
+        ]
+      },
+      "limitations": {
+        "en": [
+          "An unlevered low-volatility portfolio is not the original BAB factor.",
+          "Beta error, funding stress and borrow costs matter."
+        ],
+        "zh": [
+          "无杠杆低波动组合不等于原始 BAB 因子。",
+          "贝塔误差、融资紧张和借券成本都重要。"
+        ]
+      },
+      "questions": {
+        "en": [
+          "What remains after beta and sector controls?",
+          "Is leverage assumed to be available?"
+        ],
+        "zh": [
+          "控制贝塔和行业后剩下什么？",
+          "是否假设了实际可获得的杠杆？"
+        ]
+      },
+      "sources": [
+        {
+          "title": "Frazzini & Pedersen — Betting Against Beta",
+          "url": "https://www.aqr.com/Insights/Research/Journal-Article/Betting-Against-Beta",
+          "year": 2014
+        }
+      ],
+      "status": {
+        "en": "Historical research; not revalidated on this site.",
+        "zh": "历史研究；本站尚未重新验证。"
+      }
+    },
+    {
+      "id": "pairs-trading",
+      "year": 2006,
+      "category": {
+        "id": "template",
+        "en": "Strategy template",
+        "zh": "策略模板"
+      },
+      "name": {
+        "en": "Distance-based pairs trading",
+        "zh": "距离法配对交易"
+      },
+      "hypothesis": {
+        "en": "Historically similar price paths may temporarily diverge and later converge; that relationship can also break.",
+        "zh": "历史相似的价格路径可能暂时分离后再靠拢，但这种关系也可能断裂。"
+      },
+      "construction": {
+        "en": "Select pairs using only a formation window, then test explicit divergence and convergence rules on later data.",
+        "zh": "只用形成窗口选择配对，再在后续数据检验明确的偏离与收敛规则。"
+      },
+      "data": {
+        "en": [
+          "Synchronized prices and corporate actions for both legs.",
+          "Short availability, costs and delistings."
+        ],
+        "zh": [
+          "两条腿同步的价格与公司行动。",
+          "借券可得性、成本与退市数据。"
+        ]
+      },
+      "limitations": {
+        "en": [
+          "The original distance method is not automatically cointegration.",
+          "Structural breaks and execution costs can overwhelm convergence."
+        ],
+        "zh": [
+          "原始距离法不能自动等同于协整。",
+          "结构变化与执行成本可能压过价差回归。"
+        ]
+      },
+      "questions": {
+        "en": [
+          "Were pairs selected without seeing the test period?",
+          "How are non-converging pairs exited?"
+        ],
+        "zh": [
+          "选择配对时是否看过检验区间？",
+          "价差不回归时如何退出？"
+        ]
+      },
+      "sources": [
+        {
+          "title": "Gatev, Goetzmann & Rouwenhorst — Pairs Trading: Performance of a Relative-Value Arbitrage Rule",
+          "url": "https://doi.org/10.1093/rfs/hhj020",
+          "year": 2006
+        },
+        {
+          "title": "Original NBER working paper 7032",
+          "url": "https://www.nber.org/papers/w7032",
+          "year": 1999
+        }
+      ],
+      "status": {
+        "en": "Historical research; not revalidated on this site.",
+        "zh": "历史研究；本站尚未重新验证。"
+      }
+    }
+  ]
+}
