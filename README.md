@@ -10,10 +10,19 @@ Alpha Research Lab turns historical research into questions worth testing. This 
 
 - 完整解释 idea → strategy → backtest 的八条原则。
 - 十张双语历史研究卡片，附原始论文或作者来源。
-- 网页中的研究草稿用于本地保存和复制，不会创建回测任务。
+- 研究草稿支持本机保存和复制；登录同一账号后，可在手机和电脑之间同步。保存不会创建 AI、回测或交易任务。
 - 保留网站原有行情、提醒、房价项目和预设策略回测入口。
 
 **通用 idea 编译器、执行准入服务和新回测执行器属于后续工作。** 下述准入规则是设计契约，不是对已上线后端能力的宣称。不会自动增加费用、购买数据或接入实盘下单。
+
+## 草稿保存与同步
+
+手机和电脑登录同一 ChatGPT 账号，即可读取和保存同一组账号草稿。首次登录后，原浏览器草稿只在明确选择“同步本机草稿”时上传，原本机副本保留。
+
+- 未登录仍可本机保存与复制；离线修改保留待同步状态，不假报云端成功。
+- 两端同时修改同一草稿时进行版本检查，可保留两个版本，避免无声覆盖。
+- 草稿按账号隔离，目前每账号最多 100 份、每份最多 128 KiB。
+- 使用现有 Sites 托管与数据库，不开通额外付费服务或自动升级；[官方目前说明](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites) Plus／Pro 套餐包含托管，平台额度仍适用。
 
 ## 规则会不会压制创造性的 alpha？
 
@@ -84,7 +93,7 @@ Alpha Research Lab turns historical research into questions worth testing. This 
 
 正式任务应绑定不可变的策略说明、参数、数据版本与引擎版本。相同版本优先返回已有结果或同一进行中任务，而不是因为换一种中文说法就重跑。
 
-修改条件会形成新的研究版本；运行记录应保留输入、默认假设、时间、状态与结果。持久队列、取消、恢复及共享缓存都是待实现能力，不能把旧代码中的内存缓存当成这些功能已经存在。
+修改条件会形成新的研究版本；运行记录应保留输入、默认假设、时间、状态与结果。回测任务的持久队列、取消、恢复及共享缓存都是待实现能力，不能把旧代码中的内存缓存当成这些功能已经存在。
 
 ### 8. 结果如实展示，不筛选到盈利才交付
 
@@ -129,7 +138,7 @@ Alpha Research Lab turns historical research into questions worth testing. This 
 
 ## 分阶段实现顺序
 
-1. 当前阶段：保存/复制研究草稿，允许未知项和自定义假说。
+1. 当前阶段：本机保存/复制与账号跨设备同步研究草稿，允许未知项和自定义假说。
 2. 定义受限策略说明及服务端验证；不支持项返回原因。
 3. 核对数据、执行目标和资源预算，再增加小样本自检。
 4. 接入真实回测执行器后，才开放对应“运行”入口。
@@ -150,5 +159,5 @@ Alpha Research Lab turns historical research into questions worth testing. This 
 - [OWASP：API 资源消耗控制](https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/)
 - [QuantConnect：研究、前视偏差和过拟合](https://www.quantconnect.com/docs/v2/writing-algorithms/key-concepts/research-guide)
 
-本项目的规则是产品与研究设计，不宣称已实现完整执行隔离、配额服务或通用策略编译器。
+本项目的规则是产品与研究设计，不宣称已实现完整回测执行隔离、执行配额服务或通用策略编译器。
 
