@@ -6,22 +6,29 @@ Alpha Research Lab turns historical research into questions worth testing. This 
 
 本项目属于 [ponyma777.com](https://ponyma777.com/) 的研究功能第一步：把 idea 整理成研究草稿，学习经典思路，再逐步补足可验证的策略定义。配套灵感库入口：[Alpha Lab](https://ponyma777.com/alpha-lab/)。
 
+## 网站与源码
+
+[打开 Alpha 研究实验室](https://ponyma777.com/alpha-lab/) · [前端代码](public/alpha-lab/) · [草稿 API 约定](API.md)
+
+Run `python -m http.server 8000 --directory public` and open `http://localhost:8000/alpha-lab/` to try the catalog and local drafts. Shared sync needs the hosted API. The static demo cannot unlock a book. No production credentials are included.
+
 ## 本阶段提供什么
 
 - 完整解释 idea → strategy → backtest 的八条原则。
 - 十张双语历史研究卡片，附原始论文或作者来源。
-- 研究草稿支持本机保存和复制；登录同一账号后，可在手机和电脑之间同步。保存不会创建 AI、回测或交易任务。
+- 研究草稿支持本机保存和复制；也可输入共享密码，在手机和电脑之间同步。保存不会创建 AI、回测或交易任务。
 - 保留网站原有行情、提醒、房价项目和预设策略回测入口。
 
 **通用 idea 编译器、执行准入服务和新回测执行器属于后续工作。** 下述准入规则是设计契约，不是对已上线后端能力的宣称。不会自动增加费用、购买数据或接入实盘下单。
 
 ## 草稿保存与同步
 
-手机和电脑登录同一 ChatGPT 账号，即可读取和保存同一组账号草稿。首次登录后，原浏览器草稿只在明确选择“同步本机草稿”时上传，原本机副本保留。
+手机和电脑都可输入同一个共享密码解锁草稿本。知道密码的人都可以查看、修改其中的内容。旧账号的私人草稿与共享草稿分开存放。
 
-- 未登录仍可本机保存与复制；离线修改保留待同步状态，不假报云端成功。
+- 未解锁时可在本机保存与复制。只有点击“同步本机草稿”才会上传已有本机草稿，原副本保留。
+- 锁定会结束当前页面的访问。浏览器仍可能保留草稿缓存和未同步编辑，请在可信设备上使用。
 - 两端同时修改同一草稿时进行版本检查，可保留两个版本，避免无声覆盖。
-- 草稿按账号隔离，目前每账号最多 100 份、每份最多 128 KiB。
+- 每个草稿本最多 100 份、每份最多 128 KiB。
 - 使用现有 Sites 托管与数据库，不开通额外付费服务或自动升级；[官方目前说明](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites) Plus／Pro 套餐包含托管，平台额度仍适用。
 
 ## 规则会不会压制创造性的 alpha？
@@ -138,7 +145,7 @@ Alpha Research Lab turns historical research into questions worth testing. This 
 
 ## 分阶段实现顺序
 
-1. 当前阶段：本机保存/复制与账号跨设备同步研究草稿，允许未知项和自定义假说。
+1. 当前阶段：本机保存/复制与共享草稿本跨设备同步研究草稿，允许未知项和自定义假说。
 2. 定义受限策略说明及服务端验证；不支持项返回原因。
 3. 核对数据、执行目标和资源预算，再增加小样本自检。
 4. 接入真实回测执行器后，才开放对应“运行”入口。

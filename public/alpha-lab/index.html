@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Alpha Research Lab | Pony Ma</title>
+  <meta name="description" content="Explore classic strategy research, understand its limits, and save your own research hypotheses.">
+  <link rel="canonical" href="https://ponyma777.com/alpha-lab/">
+  <link rel="icon" href="/stock-monitor/market-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./alpha-lab.css?v=sync-1">
+  <script src="./alpha-lab.mjs?v=book-2" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#research" data-i18n="skip">Skip to research ideas</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="/?projects=1">Pony Ma <span>Research</span></a>
+      <div class="language-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <nav class="breadcrumbs" aria-label="Project navigation">
+      <a href="/stock-monitor/" data-i18n="markets">Market workspace</a>
+      <a href="/stock-monitor/backtests/" data-i18n="backtests">Backtest workbench</a>
+      <a href="https://github.com/PonyMa777/alpha-research-lab" data-principles-link data-i18n="principles">Project principles</a>
+    </nav>
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow">ALPHA RESEARCH LAB</p>
+        <h1 id="page-title" data-i18n="title">Good research starts with a question.</h1>
+        <p class="lead" data-i18n="intro">Explore classic strategy ideas, understand where they can fail, and develop your own hypothesis.</p>
+        <p class="hero-note" data-i18n="freedom">Keep ideas open. Make execution precise when you are ready to test.</p>
+        <div class="hero-actions">
+          <button type="button" id="new-draft" data-i18n="blankDraft">Start a research draft</button>
+          <button type="button" class="secondary" id="open-drafts" data-i18n="savedDrafts">Saved drafts</button>
+        </div>
+        <div class="sync-panel" data-sync-panel aria-live="polite"></div>
+      </div>
+      <aside class="research-note">
+        <span class="note-label" data-i18n="stage">FIRST STEP</span>
+        <h2 data-i18n="noteTitle">Inspiration before implementation.</h2>
+        <p data-i18n="noteBody">These cards summarize published research. They are not complete trading systems, and this site has not revalidated their returns.</p>
+        <a href="https://github.com/PonyMa777/alpha-research-lab" data-principles-link data-i18n="readRules">Read how an idea becomes a testable strategy</a>
+      </aside>
+    </section>
+    <section id="research" class="library" aria-labelledby="library-title">
+      <div class="section-heading"><div><p class="eyebrow" data-i18n="libraryEyebrow">RESEARCH LIBRARY</p><h2 id="library-title" data-i18n="libraryTitle">Classic ideas. Open questions.</h2></div><p data-i18n="libraryHelp">Choose a study for a research starting point.</p></div>
+      <div class="filters">
+        <label><span data-i18n="searchLabel">Search ideas</span><input id="search" type="search" maxlength="300" autocomplete="off" placeholder="Momentum, earnings, value..." data-placeholder="searchPlaceholder"></label>
+        <label><span data-i18n="categoryLabel">Research family</span><select id="category"><option value="all">All research families</option></select></label>
+      </div>
+      <p id="results-status" class="results-status" role="status" aria-live="polite" data-i18n="loading">Loading research...</p>
+      <div id="cards" class="cards"></div>
+      <p id="empty" class="empty" hidden data-i18n="empty">No matching studies. Try a different term or research family.</p>
+    </section>
+    <section class="next-step" aria-labelledby="next-title"><div><p class="eyebrow" data-i18n="nextEyebrow">YOUR NEXT QUESTION</p><h2 id="next-title" data-i18n="nextTitle">An unfinished idea is welcome here.</h2></div><p data-i18n="nextBody">Save what you think might happen and why. Entry, exit, position sizing and risk rules can remain undecided in a research draft. The execution checks apply later, before a real backtest.</p></section>
+  </main>
+  <footer class="shell site-footer"><span data-i18n="footer">Historical research is inspiration, not evidence of a current trading edge.</span><a data-project-link hidden data-i18n="sourceProject">View the research project</a></footer>
+  <dialog id="draft-dialog" aria-labelledby="draft-title">
+    <div class="dialog-heading"><div><p class="eyebrow" data-i18n="draftEyebrow">RESEARCH DRAFT</p><h2 id="draft-title" data-i18n="draftTitle">Capture the hypothesis.</h2></div><button type="button" id="close-dialog" class="icon-button" aria-label="Close" data-aria="close">×</button></div>
+    <p class="dialog-intro" data-i18n="draftIntro">This is a local research note, not an executable strategy. Unknown details can stay blank.</p>
+    <div class="sync-panel" data-sync-panel aria-live="polite"></div>
+    <form id="draft-form">
+      <label><span data-i18n="draftName">Working title</span><input name="title" maxlength="200" placeholder="A question worth testing" data-placeholder="namePlaceholder"></label>
+      <label><span data-i18n="hypothesisLabel">What might happen, and why?</span><textarea name="hypothesis" rows="4" maxlength="10000" placeholder="Describe the mechanism you want to investigate..." data-placeholder="hypothesisPlaceholder"></textarea></label>
+      <label><span data-i18n="questionLabel">What would you investigate next?</span><textarea name="researchQuestion" rows="2" maxlength="5000"></textarea></label>
+      <details class="optional-fields"><summary data-i18n="optionalRules">Execution details — optional at this stage</summary>
+        <div class="form-grid">
+          <label><span data-i18n="universeLabel">Market or instruments</span><input name="universe" maxlength="1000"></label>
+          <label><span data-i18n="frequencyLabel">Data frequency</span><input name="frequency" maxlength="200"></label>
+          <label><span data-i18n="periodLabel">Research period</span><input name="period" maxlength="200"></label>
+          <label><span data-i18n="sizingLabel">Position sizing</span><input name="sizing" maxlength="1000"></label>
+          <label class="wide"><span data-i18n="entryLabel">Entry rule</span><textarea name="entry" rows="2" maxlength="3000"></textarea></label>
+          <label class="wide"><span data-i18n="exitLabel">Exit rule</span><textarea name="exit" rows="2" maxlength="3000"></textarea></label>
+          <label class="wide"><span data-i18n="executionLabel">Signal and execution timing</span><input name="execution" maxlength="1000"></label>
+          <label class="wide"><span data-i18n="costLabel">Fees and trading-cost assumptions</span><input name="costs" maxlength="1000"></label>
+          <label class="wide"><span data-i18n="riskLabel">Hard drawdown rule</span><select name="riskMode"><option value="undecided" data-i18n="riskUndecided">Not decided</option><option value="none" data-i18n="riskNone">No hard drawdown rule</option><option value="custom" data-i18n="riskCustom">Specify a rule</option></select></label>
+          <label class="wide" id="risk-rule-field" hidden><span data-i18n="riskRuleLabel">Drawdown rule or open question</span><textarea name="riskRule" rows="2" maxlength="2000"></textarea></label>
+        </div>
+      </details>
+      <div class="draft-actions"><button type="submit" data-i18n="saveDraft">Save in this browser</button><button type="button" id="copy-draft" class="secondary" data-i18n="copyDraft">Copy draft</button></div>
+    </form>
+    <p id="draft-status" class="draft-status" role="status" aria-live="polite"></p>
+    <textarea id="copy-output" class="copy-output" readonly hidden aria-label="Draft JSON"></textarea>
+    <p class="storage-note" data-i18n="storageNote">Drafts stay in this browser. They are not sent to an AI service or a backtest engine. Clearing site data removes local drafts.</p>
+    <section class="saved-section" aria-labelledby="saved-title"><h3 id="saved-title" data-i18n="savedTitle">Saved research drafts</h3><div id="saved-list"></div></section>
+  </dialog>
+</body>
+</html>
