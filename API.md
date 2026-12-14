@@ -5,7 +5,7 @@ The deployed client uses same-origin JSON under `/api/ideas`. Use HTTPS. Never s
 | Method | Path | Contract |
 | --- | --- | --- |
 | POST | `/unlock` | Same-origin JSON with a `password` string. Returns a short-lived `ticket`. Invalid passwords return 401. Retry throttling can return 429. |
-| GET | `/session` | Returns `authenticated`, `user` and `limits`. Include `X-Alpha-Book` with the ticket for a shared session. |
+| GET | `/session` | Returns `authenticated`, `user` and `limits`. Authenticated users retain `id` and `display_name`. The additional `kind` field identifies `shared` or `personal` sessions. Include `X-Alpha-Book` with the ticket for a shared session. |
 | GET | `/` | List the current owner's `ideas`. |
 | GET | `/{id}` | Read one draft and its revision. |
 | PUT | `/{id}` | Save a JSON object containing `draft`, `expected_revision` and `mutation_id`. |

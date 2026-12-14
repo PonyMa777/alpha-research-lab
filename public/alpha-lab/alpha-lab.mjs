@@ -1,11 +1,13 @@
-import {CloudDraftStore} from './cloud-store.mjs?v=sync-1';
+import {bookSession} from './book-session.mjs';
+import {localDraftCache} from './draft-cache.mjs';
+import {CloudDraftStore} from './cloud-store.mjs?v=storage-2';
 import {makeResearchDraft, matchesCard} from './drafts.mjs';
 
 // Enable only after the repository has been created and verified.
 const PROJECT_REPO = 'https://github.com/PonyMa777/alpha-research-lab';
 const PRINCIPLES_URL = 'https://github.com/PonyMa777/alpha-research-lab';
 const LANGUAGE_KEY = 'ponyma777:language';
-const DRAFTS_KEY = 'ponyma777:alpha-research-drafts:v1';
+const localDrafts=localDraftCache();
 const FAMILY_LABELS = {
   anomaly:{en:'Return anomalies',zh:'收益异象'},
   factor:{en:'Factor premia & strategies',zh:'因子溢价与策略'},
@@ -75,7 +77,7 @@ let locale = 'en';
 let catalog = {cards:[]};
 let catalogState = 'loading';
 let currentDraft = null;
-let savedDrafts = readSavedDrafts();
+let savedDrafts = localDrafts.read();
 let draftMessage = '';
 let cloud = null;
 let lastAccount = null;
@@ -173,12 +175,6 @@ function setLocale(next, persist = true) {
   renderSyncPanels();
   if (draftMessage) $('draft-status').textContent = t(draftMessage);
 }
-function readSavedDrafts() {
-  try {
-    const value = JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]');
-    return Array.isArray(value) ? value.filter(d => d && typeof d.id === 'string' && d.status === 'research_draft') : [];
-  } catch { return []; }
-}
 function showDialog() {
   if (!dialog.open) { if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', ''); }
   renderSavedDrafts();
@@ -257,7 +253,7 @@ function updateDraftStatus() {
   const row=cloud?.records.find(row=>row.draft.id===currentDraft?.id);
   if(row&&editorAccount===cloud?.user?.id)$('draft-status').textContent=t(cloud.storageError?'storageError':row.conflict?'conflict':row.pending?(row.error?'cloudError':'pending'):'synced');
 }
-let ticket='';
+const book=bookSession();
 const word=(zh,en)=>locale==='zh'?zh:en;
 function bookForm(){
   const box=element('form',null,'sync-actions');
@@ -271,13 +267,12 @@ function bookForm(){
     event.preventDefault();if(open.disabled)return;
     open.disabled=true;err.textContent='';
     try{
-      const res=await fetch('/api/ideas/unlock',{method:'POST',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:field.value})});
+      const res=await book.unlock(field.value);
       if(res.status===401){err.textContent=word('密码不正确','Incorrect password');field.select();return;}
       if(res.status===429){err.textContent=word('请一分钟后再试','Try again in one minute');return;}
       if(!res.ok)throw Error();
-      const body=await res.json();if(!body.ticket)throw Error();
-      field.value='';ticket=body.ticket;await cloud.sync({retry:true});
-      if(ticket&&cloud.user?.id!=='shared:alpha-book:v1')await cloud.sync({retry:true});
+      field.value='';await cloud.sync({retry:true});
+      if(book.active&&!book.shared(cloud.user))await cloud.sync({retry:true});
     }catch{err.textContent=word('暂时无法连接，请重试','Connection failed. Please retry.');}
     finally{open.disabled=false;}
   });
@@ -285,11 +280,11 @@ function bookForm(){
 }
 function renderSyncPanels() {
   for(const panel of document.querySelectorAll('[data-sync-panel]')){
-    if(cloud?.user?.id!=='shared:alpha-book:v1' && !ticket && (panel.querySelector('input')?.value||panel.contains(document.activeElement)) && panel.lang===locale)continue;
+    if(!book.shared(cloud?.user) && !book.active && (panel.querySelector('input')?.value||panel.contains(document.activeElement)) && panel.lang===locale)continue;
     panel.lang=locale;panel.replaceChildren();
     const state=cloud?.status||'checking';const user=cloud?.user;
     const status=element('p',user?t('signedAs')+user.display_name:t(state==='checking'?'checking':cloud?.error?'cloudError':'anonymous'),'sync-caption');
-    if(user?.id==='shared:alpha-book:v1')status.textContent=word('共享草稿本已解锁','Shared drafts unlocked');
+    if(book.shared(user))status.textContent=word('共享草稿本已解锁','Shared drafts unlocked');
     panel.append(status);
     const actions=element('div',null,'sync-actions');
     if(user){
@@ -301,9 +296,9 @@ function renderSyncPanels() {
         const migrate=element('button',t('syncLocal'),'secondary');migrate.type='button';migrate.disabled=state==='syncing'||state==='checking';
         migrate.addEventListener('click',async()=>{const owner=user.id;migrate.disabled=true;try{await cloud.importLegacy(savedDrafts);draftMessage=cloud.user?.id!==owner?'accountChanged':cloud.storageError?'storageError':cloud.error?'cloudError':'imported';}catch{draftMessage='cloudError';}updateDraftStatus();});actions.append(migrate);
       }
-      if(user.id==='shared:alpha-book:v1'){
+      if(book.shared(user)){
         const lock=element('button',word('锁定','Lock'),'secondary');lock.type='button';protectAccountNavigation(lock);
-        lock.addEventListener('click',e=>{if(!e.defaultPrevented){ticket='';location.reload();}});actions.append(lock);
+        lock.addEventListener('click',e=>{if(!e.defaultPrevented){book.lock();location.reload();}});actions.append(lock);
       }else{
         const leave=element('a',t('signOut'));leave.href='/signout-with-chatgpt?return_to=%2Falpha-lab%2F';leave.target='_top';protectAccountNavigation(leave);actions.append(leave);
         panel.append(bookForm());
@@ -345,8 +340,7 @@ function protectAccountNavigation(link) {
     if(editorAccount){
       if(!cloud.stashEditor(editorAccount,draft,{baseRevision:editorRevision})){event.preventDefault();draftMessage='storageError';updateDraftStatus();return;}
     }else{
-      const next=savedDrafts.some(d=>d.id===draft.id)?savedDrafts.map(d=>d.id===draft.id?draft:d):[...savedDrafts,draft];
-      try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(next));savedDrafts=next;}catch{event.preventDefault();draftMessage='storageError';updateDraftStatus();return;}
+      try{savedDrafts=localDrafts.save(savedDrafts,draft);}catch{event.preventDefault();draftMessage='storageError';updateDraftStatus();return;}
     }
     formSnapshot=fingerprint();
   });
@@ -374,8 +368,7 @@ form.addEventListener('submit', event => {
     if(durable)formSnapshot=fingerprint();else draftMessage='storageError';
     renderSavedDrafts();renderSyncPanels();updateDraftStatus();return;
   }
-  const next=savedDrafts.some(d=>d.id===draft.id)?savedDrafts.map(d=>d.id===draft.id?draft:d):[...savedDrafts,draft];
-  try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(next));savedDrafts=next;currentDraft=draft;editorAccount=null;formSnapshot=fingerprint();draftMessage='saved';renderSavedDrafts();renderSyncPanels();}
+  try{savedDrafts=localDrafts.save(savedDrafts,draft);currentDraft=draft;editorAccount=null;formSnapshot=fingerprint();draftMessage='saved';renderSavedDrafts();renderSyncPanels();}
   catch{draftMessage='storageError';}
   updateDraftStatus();
 });
@@ -397,15 +390,9 @@ $('copy-draft').addEventListener('click', async () => {
 });
 window.addEventListener('storage', event => {
   if (event.key === LANGUAGE_KEY || event.key === null) setLocale(event.newValue, false);
-  if (event.key === DRAFTS_KEY || event.key === null) { savedDrafts = readSavedDrafts(); renderSavedDrafts(); }
+  if (localDrafts.changed(event.key)) { savedDrafts = localDrafts.read(); renderSavedDrafts(); }
 });
-cloud=new CloudDraftStore({onChange:onCloudChange,fetch:async(url,options)=>{
-  if(!ticket)return fetch(url,options);
-  const active=ticket;
-  const res=await fetch(url,{...options,headers:{...options.headers,'X-Alpha-Book':active}});
-  if(res.status===401&&active===ticket){ticket='';if(url.endsWith('/session'))return fetch(url,options);}
-  return res;
-}});
+cloud=new CloudDraftStore({onChange:onCloudChange,fetch:book.request});
 setLocale(locale,false);
 void cloud.start();
 window.addEventListener('online',()=>cloud.sync());

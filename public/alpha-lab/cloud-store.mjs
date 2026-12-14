@@ -1,4 +1,4 @@
-const PREFIX='ponyma777:alpha-cloud-drafts:v1:';
+import {draftCache} from './draft-cache.mjs';
 const ID=/^draft-[A-Za-z0-9][A-Za-z0-9_-]{0,149}$/;
 const clone=value=>JSON.parse(JSON.stringify(value));
 const canonical=value=>JSON.stringify(value,(_key,item)=>item && typeof item==='object' && !Array.isArray(item)
@@ -6,10 +6,10 @@ const canonical=value=>JSON.stringify(value,(_key,item)=>item && typeof item==='
 const validCloud=value=>value && value.draft && ID.test(value.draft.id) && Number.isSafeInteger(value.revision) && value.revision>=1;
 
 export class CloudDraftStore {
-  constructor({onChange=()=>{},fetch=globalThis.fetch,storage,base='/api/ideas',crypto=globalThis.crypto,now=()=>Date.now()}={}) {
+  constructor({onChange=()=>{},fetch=globalThis.fetch,storage,cache=draftCache(storage),base='/api/ideas',crypto=globalThis.crypto,now=()=>Date.now()}={}) {
     // Native browser fetch must not be invoked with this store as its receiver.
     this._fetch=(...args)=>fetch(...args);
-    try{this._storage=storage===undefined?globalThis.localStorage:storage;}catch{this._storage=null;}
+    this._cache=cache;
     this._base=base.replace(/\/$/,'');this._crypto=crypto;this._now=now;this._onChange=onChange;
     this._user=null;this._records=new Map();this._imports={};this._generation=0;this._error=null;this._storageError=false;
     this._lastSave=null;
@@ -31,12 +31,6 @@ export class CloudDraftStore {
   }
   get snapshot(){return {user:this.user,status:this.status,error:this.error,storageError:this.storageError,records:this.records};}
   _emit(event=null){try{this._onChange({...this.snapshot,event});}catch{}}
-  _key(owner=this._user?.id){return PREFIX+encodeURIComponent(owner);}
-  _keys(prefix){
-    if(typeof this._storage?.key!=='function' || typeof this._storage.length!=='number')throw new Error('storage_unavailable');
-    const keys=[];for(let i=0;i<this._storage.length;i++){const key=this._storage.key(i);if(key?.startsWith(prefix))keys.push(key);}
-    return keys;
-  }
   _hash(text){
     return [2166136261,2246822519,3266489917,668265263].map(seed=>{
       let hash=seed;for(let i=0;i<text.length;i++)hash=Math.imul(hash^text.charCodeAt(i),16777619);
@@ -44,15 +38,13 @@ export class CloudDraftStore {
     }).join('');
   }
   _receipt(mutationId){
-    const raw=this._storage.getItem(this._key()+':receipt:'+encodeURIComponent(mutationId));
-    if(!raw)return null;
-    try{const value=JSON.parse(raw);return value.owner===this._user.id && ['acked','retired'].includes(value.kind)?value:null;}catch{return null;}
+    try{const value=this._cache.receipt(this._user.id,mutationId);return value?.owner===this._user.id && ['acked','retired'].includes(value.kind)?value:null;}catch{return null;}
   }
   _writeReceipt(mutationId,value){
     try{
       const existing=this._receipt(mutationId);
       if(existing?.kind==='acked' && value.kind==='retired')return true;
-      this._storage.setItem(this._key()+':receipt:'+encodeURIComponent(mutationId),JSON.stringify({owner:this._user.id,...value}));return true;
+      this._cache.saveReceipt(this._user.id,mutationId,{owner:this._user.id,...value});return true;
     }catch{this._storageError=true;this._error='storage_error';return false;}
   }
   _consumeReceipts(row){
@@ -71,15 +63,15 @@ export class CloudDraftStore {
     return !row.queue.length && retired;
   }
   _mergeJournals(){
-    const prefix=this._key()+':journal:';const latest=new Map();
+    const latest=new Map();
     const retiring=new Set([...this._records.values()].flatMap(row=>row._retires||[]));
     // A whole-cache snapshot may be stale, so it is never the only durable outbox.
     for(const [id,row] of this._records){
       if(this._activeWrites.has(id))continue;
       if(this._consumeReceipts(row))this._records.delete(id);
     }
-    for(const key of this._keys(prefix)){
-      let entry;try{entry=JSON.parse(this._storage.getItem(key)||'null');}catch{continue;}
+    for(const key of this._cache.journalKeys(this._user.id)){
+      let entry;try{entry=this._cache.read(key);}catch{continue;}
       if(entry?.version!==1 || entry.owner!==this._user.id || typeof entry.writer!=='string' ||
         !Number.isSafeInteger(entry.sequence) || !entry.row?.draft || !ID.test(entry.row.draft.id) || !Array.isArray(entry.row.queue))continue;
       const group=entry.writer+'\0'+entry.row.draft.id;
@@ -89,7 +81,7 @@ export class CloudDraftStore {
       const row=clone(entry.row);row._journalWriter=entry.writer;row._journalSequence=entry.sequence;
       if(row.queue.length && row.queue.every(op=>retiring.has(op.mutationId)))continue;
       const retired=this._consumeReceipts(row);
-      if(retired || !row.queue.length){this._storage.removeItem(key);continue;}
+      if(retired || !row.queue.length){this._cache.remove(key);continue;}
       const id=row.draft.id,existing=this._records.get(id);
       if(!existing || !existing.queue.length){this._records.set(id,row);continue;}
       if(existing._journalWriter===entry.writer){
@@ -113,8 +105,8 @@ export class CloudDraftStore {
       this._records.set(copyId,{draft,revision:0,updated_at:null,queue:[{...this._op(draft,0),mutationId}],conflict:null,error:null,
         recoveredCopy:true,_journalWriter:this._writer,_retires:row.queue.map(op=>op.mutationId)});
     }
-    for(const key of this._keys(this._key()+':import:')){
-      try{const marker=JSON.parse(this._storage.getItem(key)||'null');
+    for(const key of this._cache.markerKeys(this._user.id)){
+      try{const marker=this._cache.read(key);
         if(marker?.owner===this._user.id && typeof marker.sourceId==='string' && typeof marker.signature==='string' && ID.test(marker.id))
           this._imports[marker.sourceId]={signature:marker.signature,id:marker.id};
       }catch{}
@@ -132,28 +124,28 @@ export class CloudDraftStore {
     if(!this._user || this._corrupt)return false;
     try{
       this._mergeJournals();
-      const prefix=this._key()+':journal:';
+
       // Each immutable snapshot has a unique writer/sequence key. A stale tab can
       // replace the cache but cannot erase another tab's durably saved pending text.
       for(const row of this._records.values()){
         if(!row.queue.length || row._journalWriter!==this._writer)continue;
         const snapshot=clone(row);delete snapshot._journalSequence;
         const signature=canonical(snapshot);const prior=this._journalLast.get(row.draft.id);
-        if(prior?.signature===signature && this._storage.getItem(prior.key))continue;
-        const sequence=++this._journalSequence;const key=prefix+this._writer+':'+sequence;
+        if(prior?.signature===signature && this._cache.exists(prior.key))continue;
+        const sequence=++this._journalSequence;
         row._journalSequence=sequence;
-        this._storage.setItem(key,JSON.stringify({version:1,owner:this._user.id,writer:this._writer,sequence,row}));
+        const key=this._cache.saveJournal(this._user.id,this._writer,sequence,row);
         this._journalLast.set(row.draft.id,{key,signature});
-        if(prior)this._storage.removeItem(prior.key);
+        if(prior)this._cache.remove(prior.key);
       }
       // Retire old branches only after their independent copy is durable.
       for(const row of this._records.values())if(row._retires?.length){
         for(const mutationId of row._retires)if(!this._writeReceipt(mutationId,{kind:'retired',targetId:row.draft.id}))return false;
       }
       for(const [sourceId,marker] of Object.entries(this._imports)){
-        this._storage.setItem(this._key()+':import:'+this._hash(sourceId+'\0'+marker.signature),JSON.stringify({owner:this._user.id,sourceId,...marker}));
+        this._cache.saveMarker(this._user.id,this._hash(sourceId+'\0'+marker.signature),{owner:this._user.id,sourceId,...marker});
       }
-      this._storage.setItem(this._key(),JSON.stringify({version:1,owner:this._user.id,records:[...this._records.values()],imports:this._imports}));
+      this._cache.saveSnapshot(this._user.id,{version:1,owner:this._user.id,records:[...this._records.values()],imports:this._imports});
       this._storageError=false;return true;
     }catch{this._storageError=true;this._error='storage_error';return false;}
   }
@@ -166,9 +158,8 @@ export class CloudDraftStore {
     this._error=null;this._storageError=false;this._corrupt=false;
     if(!id){this._emit();return;}
     try{
-      const raw=this._storage.getItem(this._key(id));
-      if(raw){
-        const data=JSON.parse(raw);
+      const data=this._cache.snapshot(id);
+      if(data!==null){
         if(data.version!==1 || data.owner!==id || !Array.isArray(data.records))throw new Error('corrupt');
         for(const row of data.records){
           if(!row?.draft || !ID.test(row.draft.id) || !Number.isSafeInteger(row.revision) || row.revision<0 || !Array.isArray(row.queue))throw new Error('corrupt');
@@ -328,7 +319,7 @@ export class CloudDraftStore {
       const signature=await this._signature(source);
       if(generation!==this._generation || this._user?.id!==owner)return 0;
       try{
-        const marker=JSON.parse(this._storage.getItem(this._key()+':import:'+this._hash(source.id+'\0'+signature))||'null');
+        const marker=this._cache.marker(this._user.id,this._hash(source.id+'\0'+signature));
         if(marker?.owner===owner && marker.sourceId===source.id && marker.signature===signature && ID.test(marker.id)){
           this._imports[source.id]={signature,id:marker.id};continue;
         }
@@ -354,7 +345,7 @@ export class CloudDraftStore {
   }
   stashEditor(userId,draft,{baseRevision=null}={}){
     if(typeof userId!=='string' || !userId || !draft)return false;
-    try{this._storage.setItem(this._key(userId)+':editor',JSON.stringify({owner:userId,draft:clone(draft),baseRevision,saved_at:new Date(this._now()).toISOString()}));return true;}
+    try{this._cache.saveEditor(userId,{owner:userId,draft:clone(draft),baseRevision,saved_at:new Date(this._now()).toISOString()});return true;}
     catch{this._storageError=true;this._error='storage_error';this._emit();return false;}
   }
   readEditorStash(userId){
@@ -362,7 +353,7 @@ export class CloudDraftStore {
   }
   readEditorSnapshot(userId){
     if(!this._user || this._user.id!==userId)return null;
-    try{const value=JSON.parse(this._storage.getItem(this._key(userId)+':editor')||'null');return value?.owner===userId?{draft:clone(value.draft),baseRevision:value.baseRevision??null,saved_at:value.saved_at}:null;}
+    try{const value=this._cache.editor(userId);return value?.owner===userId?{draft:clone(value.draft),baseRevision:value.baseRevision??null,saved_at:value.saved_at}:null;}
     catch{return null;}
   }
 }
